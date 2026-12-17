@@ -1,0 +1,21 @@
+node_modules/
+dist/
+coverage/
+.vite/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+
+# Local content-generation scratch files; keep them out of the deployment repo.
+_scratch/
+scratch9/
+_extract.mjs
+out-modules.txt
+scratch-missing.txt
+scratch-topics.txt
+videos-all.txt
+videos-catalogue.txt
+videos-list.txt

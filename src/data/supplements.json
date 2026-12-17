@@ -1,0 +1,94 @@
+{
+  "0": [
+    {
+      "idx": "S1",
+      "id": "M0.S1",
+      "name": "Data Structures & Algorithms with Python",
+      "sessions": 3,
+      "supplement": true,
+      "topics": [
+        { "title": "Big-O, time & space complexity", "detail": "Reason about time and space complexity, and know the cost of common Python operations on lists, dicts and sets.", "group": null },
+        { "title": "Arrays, strings & two pointers", "detail": "Solve array and string problems with two pointers, sliding windows and prefix sums.", "group": null },
+        { "title": "Hashing with dicts & sets", "detail": "Use dictionaries and sets for O(1) lookups, frequency counting and de-duplication.", "group": null },
+        { "title": "Recursion & backtracking", "detail": "Write recursive solutions, understand the call stack, and apply backtracking to generate combinations.", "group": null },
+        { "title": "Sorting & binary search", "detail": "Know how built-in sorting works (Timsort), custom keys, and binary search on sorted data and answer spaces.", "group": null },
+        { "title": "Stacks, queues & heaps", "detail": "Use list, deque and heapq for stack, queue and priority-queue problems such as top-k.", "group": null },
+        { "title": "Linked lists, trees & graphs", "detail": "Traverse linked lists, binary trees (DFS/BFS) and graphs; detect cycles and find shortest paths.", "group": null },
+        { "title": "Dynamic programming basics", "detail": "Recognise overlapping subproblems; write memoised and tabulated solutions.", "group": null }
+      ],
+      "outcome": "Pass a standard coding screen in Python by picking the right data structure and explaining its complexity.",
+      "notes": []
+    },
+    {
+      "idx": "S2",
+      "id": "M0.S2",
+      "name": "Data Wrangling with NumPy & Pandas",
+      "sessions": 2,
+      "supplement": true,
+      "topics": [
+        { "title": "NumPy arrays & vectorisation", "detail": "Create ndarrays, use broadcasting and vectorised operations instead of Python loops.", "group": null },
+        { "title": "Loading data into DataFrames", "detail": "Read CSV, JSON and Parquet into pandas DataFrames; inspect shape, dtypes and summary statistics.", "group": null },
+        { "title": "Selecting & filtering", "detail": "Select rows and columns with loc/iloc and boolean masks; set and reset indexes.", "group": null },
+        { "title": "Cleaning data", "detail": "Handle missing values, duplicates, type conversions, string cleanup and dates.", "group": null },
+        { "title": "Grouping & aggregation", "detail": "Use groupby, agg, pivot tables and value_counts to summarise data.", "group": null },
+        { "title": "Joining datasets", "detail": "Merge, join and concatenate DataFrames and understand join types.", "group": null },
+        { "title": "Preparing datasets for LLM work", "detail": "Build evaluation sets and fine-tuning datasets (JSONL) from tabular data with pandas.", "group": null }
+      ],
+      "outcome": "Load, clean, summarise and export a real dataset, and turn it into a JSONL eval or training set.",
+      "notes": []
+    }
+  ],
+  "1": [
+    {
+      "idx": "S1",
+      "id": "M1.S1",
+      "name": "Mathematics for AI: Linear Algebra",
+      "sessions": 2,
+      "supplement": true,
+      "topics": [
+        { "title": "Vectors & vector spaces", "detail": "Vectors as points and directions; addition, scaling and why embeddings are vectors.", "group": null },
+        { "title": "Dot product & cosine similarity", "detail": "Compute dot products and cosine similarity and understand why they measure semantic closeness.", "group": null },
+        { "title": "Matrices & matrix multiplication", "detail": "Matrices as linear transformations; shapes, matmul and why neural network layers are matrix multiplies.", "group": null },
+        { "title": "Norms, projections & dimensionality", "detail": "L1/L2 norms, normalisation, projections, and what high-dimensional spaces mean for search.", "group": null },
+        { "title": "Eigenvectors, SVD & low-rank ideas", "detail": "Intuition for eigenvectors and SVD, and how low-rank approximations power PCA and LoRA.", "group": null }
+      ],
+      "outcome": "Explain embeddings, attention scores and LoRA in linear-algebra terms, and compute them with NumPy.",
+      "notes": []
+    },
+    {
+      "idx": "S2",
+      "id": "M1.S2",
+      "name": "Mathematics for AI: Calculus, Probability & Statistics",
+      "sessions": 2,
+      "supplement": true,
+      "topics": [
+        { "title": "Derivatives, gradients & the chain rule", "detail": "Derivatives as slopes, partial derivatives, gradients and the chain rule behind backpropagation.", "group": null },
+        { "title": "Gradient descent & optimisers", "detail": "How gradient descent, learning rate, SGD and Adam minimise a loss function.", "group": null },
+        { "title": "Probability distributions", "detail": "Random variables, discrete distributions, conditional probability and Bayes' rule.", "group": null },
+        { "title": "Softmax, temperature & sampling", "detail": "How logits become probabilities, and how temperature, top-k and top-p change sampling.", "group": null },
+        { "title": "Cross-entropy, log-likelihood & perplexity", "detail": "The loss that LLMs minimise and how perplexity relates to it.", "group": null },
+        { "title": "Statistics for evaluation", "detail": "Mean, variance, confidence intervals, sample size and significance when comparing models.", "group": null }
+      ],
+      "outcome": "Derive why softmax + cross-entropy trains an LLM, and run a statistically sound comparison between two model variants.",
+      "notes": []
+    },
+    {
+      "idx": "S3",
+      "id": "M1.S3",
+      "name": "Neural Networks & Deep Learning Essentials",
+      "sessions": 3,
+      "supplement": true,
+      "topics": [
+        { "title": "Perceptron & multilayer networks", "detail": "From a single perceptron to multi-layer perceptrons and activation functions.", "group": null },
+        { "title": "Forward pass & loss functions", "detail": "How inputs flow through layers to produce predictions and how losses score them.", "group": null },
+        { "title": "Backpropagation", "detail": "How gradients flow backwards through the network to update weights.", "group": null },
+        { "title": "Training loop, overfitting & regularisation", "detail": "Epochs, batches, validation, dropout, weight decay and early stopping.", "group": null },
+        { "title": "Sequence models: RNNs & LSTMs", "detail": "Why RNNs and LSTMs were used for sequences and what limited them.", "group": null },
+        { "title": "Attention & the Transformer", "detail": "Self-attention, multi-head attention, positional encoding and the Transformer block.", "group": null },
+        { "title": "Building a tiny GPT in PyTorch", "detail": "Implement tokenisation, embedding, attention and a training loop for a character-level GPT.", "group": null }
+      ],
+      "outcome": "Train a tiny network and a toy character-level GPT in PyTorch, and explain each component of a Transformer.",
+      "notes": []
+    }
+  ]
+}

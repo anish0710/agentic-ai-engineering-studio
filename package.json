@@ -1,0 +1,38 @@
+{
+  "name": "ai-engineering-studio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "AI Engineering Interview Studio: a zero-to-hero AI engineering roadmap with guides, animations, code, interview Q&As, flashcards and quizzes.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "validate:content": "node scripts/validate-content.mjs"
+  },
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@fontsource/red-hat-display": "^5.3.1",
+    "@fontsource/red-hat-mono": "^5.3.1",
+    "@fontsource/red-hat-text": "^5.3.1",
+    "@mui/icons-material": "^9.6.0",
+    "@mui/material": "^9.6.0",
+    "@reduxjs/toolkit": "^2.16.0",
+    "prism-react-renderer": "^2.4.1",
+    "prismjs": "^1.30.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "react-redux": "^9.3.1",
+    "react-router-dom": "^7.18.7",
+    "redux-saga": "^1.6.0",
+    "remark-gfm": "^4.0.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}
