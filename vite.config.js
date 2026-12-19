@@ -14,7 +14,9 @@ export default defineConfig({
           if (!id.includes('node_modules')) return;
           if (id.includes('@mui') || id.includes('@emotion')) return 'vendor-mui';
           if (id.includes('react-redux') || id.includes('@reduxjs') || id.includes('redux-saga')) return 'vendor-redux';
-          if (id.includes('react-markdown') || id.includes('remark-') || id.includes('prism')) return 'vendor-markdown';
+          // Do NOT force prismjs/components/* into manualChunks — they are lazy-loaded
+          // by ensurePrismLanguages() after globalThis.Prism is assigned.
+          if (id.includes('react-markdown') || id.includes('remark-')) return 'vendor-markdown';
           if (id.includes('react-router') || id.includes('react-dom') || id.includes('/react/')) return 'vendor-react';
         },
       },
