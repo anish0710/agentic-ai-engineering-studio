@@ -4,6 +4,7 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 import { CssBaseline, ThemeProvider, useMediaQuery } from '@mui/material';
 import { createAppTheme } from './app/theme';
 import AppShell from './components/layout/AppShell';
+import ErrorBoundary from './components/common/ErrorBoundary';
 import PageLoader from './components/common/PageLoader';
 
 const Dashboard = lazy(() => import('./pages/DashboardPage'));
@@ -52,25 +53,27 @@ export default function App() {
       <CssBaseline />
       <ScrollToTop />
       <AppShell>
-        <Suspense fallback={<PageLoader />}>
-          <Routes>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/roadmap" element={<Roadmap />} />
-            <Route path="/levels/:level" element={<Level />} />
-            <Route path="/guides/:slug" element={<Guide />} />
-            <Route path="/projects" element={<Projects />} />
-            <Route path="/projects/:key" element={<Project />} />
-            <Route path="/interview" element={<Interview />} />
-            <Route path="/quiz" element={<Quiz />} />
-            <Route path="/revision" element={<Revision />} />
-            <Route path="/study-plan" element={<StudyPlan />} />
-            <Route path="/examples" element={<Examples />} />
-            <Route path="/videos" element={<Videos />} />
-            <Route path="/bookmarks" element={<Bookmarks />} />
-            <Route path="/settings" element={<Settings />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Suspense>
+        <ErrorBoundary>
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/roadmap" element={<Roadmap />} />
+              <Route path="/levels/:level" element={<Level />} />
+              <Route path="/guides/:slug" element={<Guide />} />
+              <Route path="/projects" element={<Projects />} />
+              <Route path="/projects/:key" element={<Project />} />
+              <Route path="/interview" element={<Interview />} />
+              <Route path="/quiz" element={<Quiz />} />
+              <Route path="/revision" element={<Revision />} />
+              <Route path="/study-plan" element={<StudyPlan />} />
+              <Route path="/examples" element={<Examples />} />
+              <Route path="/videos" element={<Videos />} />
+              <Route path="/bookmarks" element={<Bookmarks />} />
+              <Route path="/settings" element={<Settings />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
+        </ErrorBoundary>
       </AppShell>
     </ThemeProvider>
   );

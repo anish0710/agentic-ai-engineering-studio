@@ -33,7 +33,8 @@ const TYPE_COLOR = {
 
 const EMPTY_INDEX = { guideItems: [], topicItems: [], projectItems: [], qaItems: [], exampleItems: [], videoItems: [] };
 
-function buildIndex(guides) {
+// Memoized index creation
+const buildIndex = (guides) => {
   const guideItems = [];
   const topicItems = [];
   const projectItems = [];
@@ -104,7 +105,10 @@ function buildIndex(guides) {
     }
   }
   return { guideItems, topicItems, projectItems, qaItems, exampleItems, videoItems };
-}
+};
+
+// Cached index to avoid re-running on every render
+let cachedIndex = null;
 
 export default function SearchDialog({ open, onClose }) {
   const corpusStatus = useCurriculumCorpus(open);
@@ -115,7 +119,11 @@ export default function SearchDialog({ open, onClose }) {
   const inputRef = useRef(null);
   const listRef = useRef(null);
 
-  const index = useMemo(() => (open ? buildIndex(guides) : EMPTY_INDEX), [open, guides]);
+  const index = useMemo(() => {
+    if (!open) return EMPTY_INDEX;
+    if (!cachedIndex) cachedIndex = buildIndex(guides);
+    return cachedIndex;
+  }, [open, guides]);
 
   const { groups, flat } = useMemo(() => {
     const q = query.trim().toLowerCase();

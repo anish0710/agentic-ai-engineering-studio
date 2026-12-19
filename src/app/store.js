@@ -17,7 +17,12 @@ export function makeStore() {
       progress: { ...initialProgress, ...persisted.progress },
       settings: { ...initialSettings, ...persisted.settings },
     },
-    middleware: (getDefault) => getDefault({ thunk: false, serializableCheck: false, immutableCheck: false }).concat(sagaMiddleware),
+    middleware: (getDefault) => getDefault({
+      thunk: false,
+      serializableCheck: false,
+      immutableCheck: process.env.NODE_ENV !== 'production'
+    }).concat(sagaMiddleware),
+    devTools: process.env.NODE_ENV !== 'production',
   });
   sagaMiddleware.run(rootSaga);
   return store;

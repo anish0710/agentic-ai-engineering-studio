@@ -33,6 +33,8 @@ import MenuBookRounded from '@mui/icons-material/MenuBookRounded';
 import PageLoader from '../components/common/PageLoader';
 import Markdown from '../components/common/Markdown';
 import CodeBlock from '../components/common/CodeBlock';
+import TopicDepth from '../components/common/TopicDepth';
+import OnThisPage from '../components/common/OnThisPage';
 import FlowAnimation from '../components/common/FlowAnimation';
 import QACard from '../components/common/QACard';
 import { SectionHeading, EmptyState } from '../components/common/Section';
@@ -236,8 +238,18 @@ export default function GuidePage() {
     guide.interview?.length && ['interview', 'Interview Q&As'],
     guide.quiz?.length && ['quiz', 'Quick quiz'],
     guide.cheatsheet?.length && ['cheatsheet', 'Cheatsheet'],
-    guide.videos?.length && ['videos', 'Videos'],
+    (guide.videos?.length || guide.resourcePlaylists?.length) && ['videos', 'Videos'],
   ].filter(Boolean);
+
+  const tocItems = [];
+  for (const [id, label] of sections) {
+    tocItems.push({ id, label, nested: false });
+    if (id === 'topics') {
+      for (const t of module.topics || []) {
+        tocItems.push({ id: `topic-${slugify(t.title)}`, label: t.title, nested: true });
+      }
+    }
+  }
 
   let n = 0;
   const num = () => {
@@ -246,7 +258,17 @@ export default function GuidePage() {
   };
 
   return (
-    <Box sx={{ maxWidth: 1040, mx: 'auto' }}>
+    <Box
+      sx={{
+        maxWidth: 1320,
+        mx: 'auto',
+        display: 'grid',
+        gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 250px' },
+        gap: { xs: 0, lg: 3 },
+        alignItems: 'start',
+      }}
+    >
+      <Box sx={{ minWidth: 0 }}>
       <Button component={RouterLink} to={`/levels/${module.level}`} size="small" startIcon={<ArrowBackRounded />} sx={{ mb: 2, color: 'text.secondary' }}>
         Level {pad2(module.level)} · {level.title}
       </Button>
@@ -443,8 +465,7 @@ export default function GuidePage() {
           Topics in this module
         </SectionHeading>
         <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1.75 }}>
-          Every roadmap topic below has a detailed explanation, sample code where relevant, and matching videos from the curated library. Tick a topic as you
-          master it.
+          Each topic is a focused lesson with an explanation, step-by-step concepts, a worked code example, common mistakes, a practice check, and matching video references. Tick a topic as you master it.
         </Typography>
         <Stack sx={{ gap: 1.75 }}>
           {module.topics.map((t) => {
@@ -478,12 +499,7 @@ export default function GuidePage() {
                       </Typography>
                       {t.group && <Chip label={t.group} size="small" variant="outlined" />}
                     </Stack>
-                    <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5, fontSize: '0.86rem' }}>
-                      {t.detail}
-                    </Typography>
-                    <Box sx={{ mt: 1.25 }}>
-                      <Markdown dense>{note}</Markdown>
-                    </Box>
+                    <TopicDepth module={module} topic={t} note={note} />
                     <Box sx={{ mt: 1.5, pt: 1.25, borderTop: 1, borderColor: 'divider' }}>
                       <Typography variant="overline" sx={{ color: 'text.secondary', fontSize: '0.64rem', display: 'block', mb: 0.5 }}>
                         Video references for this topic
@@ -761,19 +777,41 @@ export default function GuidePage() {
       )}
 
       {/* 12. Videos */}
-      {(guide.videos || []).length > 0 && (
+      {((guide.videos || []).length > 0 || (guide.resourcePlaylists || []).length > 0) && (
         <Box component="section" id="videos" sx={{ scrollMarginTop: 84 }}>
           <SectionHeading id="videos" number={num()}>
-            Videos for this module
+            Videos & course playlists
           </SectionHeading>
           <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1.75 }}>
-            Curated from the reference playlists. Click a card to play it here, or open it on YouTube.
+            Open the full reference courses or play a topic video here. Topic cards also link to their most relevant videos.
           </Typography>
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 1.5 }}>
-            {guide.videos.map((v) => (
-              <VideoCard key={`${v.id}-${v.topic || 'module'}`} id={v.id} note={v.note || (v.topic ? `Topic: ${v.topic}` : undefined)} onPlay={play} />
-            ))}
-          </Box>
+          {(guide.resourcePlaylists || []).length > 0 && (
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' }, gap: 1.5, mb: 1.5 }}>
+              {guide.resourcePlaylists.map((resource) => (
+                <Card
+                  key={resource.url}
+                  component="a"
+                  href={resource.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  sx={{ p: 1.75, display: 'flex', alignItems: 'center', gap: 1.5, color: 'text.primary', textDecoration: 'none', '&:hover': { borderColor: 'primary.main', bgcolor: 'studio.paper3' } }}
+                >
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Typography sx={{ fontWeight: 600 }}>{resource.title}</Typography>
+                    <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.35 }}>{resource.note}</Typography>
+                  </Box>
+                  <OpenInNewRounded fontSize="small" color="primary" />
+                </Card>
+              ))}
+            </Box>
+          )}
+          {(guide.videos || []).length > 0 && (
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 1.5 }}>
+              {guide.videos.map((v) => (
+                <VideoCard key={`${v.id}-${v.topic || 'module'}`} id={v.id} note={v.note || (v.topic ? `Topic: ${v.topic}` : undefined)} onPlay={play} />
+              ))}
+            </Box>
+          )}
         </Box>
       )}
 
@@ -839,6 +877,8 @@ export default function GuidePage() {
       </Box>
 
       {dialog}
+      </Box>
+      <OnThisPage items={tocItems} title="On this page" />
     </Box>
   );
 }

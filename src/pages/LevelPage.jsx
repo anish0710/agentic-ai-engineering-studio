@@ -29,6 +29,7 @@ import { levels, pad2, topicKey, totalSessions } from '../services/curriculum';
 import { toggleTopic, toggleComplete } from '../features/progress/progressSlice';
 import { selectCompleted, selectLevelProgress } from '../features/progress/selectors';
 import { cleanTitle } from '../utils/format';
+import TopicDepth from '../components/common/TopicDepth';
 
 function ModuleCard({ module: m, defaultOpen = false }) {
   const dispatch = useDispatch();
@@ -142,11 +143,7 @@ function ModuleCard({ module: m, defaultOpen = false }) {
                     <Typography sx={{ fontSize: '0.88rem', fontWeight: 600, textDecoration: isChecked ? 'line-through' : 'none', color: isChecked ? 'text.secondary' : 'text.primary' }}>
                       {t.title}
                     </Typography>
-                    {t.detail && (
-                      <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.82rem', mt: 0.15 }}>
-                        {t.detail}
-                      </Typography>
-                    )}
+                    <TopicDepth module={m} topic={t} />
                   </Box>
                 </Box>
               );

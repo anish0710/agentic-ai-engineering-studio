@@ -34,6 +34,7 @@
  *           explanation of that topic, optionally with a short code snippet. One entry per topic.
  * @property {{id:string, topic?:string, note?:string}[]} videos   Relevant videos from the catalogue;
  *           `topic` = exact topic title it best explains.
+ * @property {{title:string,url:string,note?:string}[]} [resourcePlaylists]  Full reference playlists for the guide.
  * @property {{title:string, steps:string[], stretch?:string[]}} [practice]   Hands-on mini build for the module.
  *
  * @typedef {Object} Animation

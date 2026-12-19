@@ -8,6 +8,17 @@ export default defineConfig({
   plugins: [react()],
   build: {
     chunkSizeWarningLimit: 1200,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return;
+          if (id.includes('@mui') || id.includes('@emotion')) return 'vendor-mui';
+          if (id.includes('react-redux') || id.includes('@reduxjs') || id.includes('redux-saga')) return 'vendor-redux';
+          if (id.includes('react-markdown') || id.includes('remark-') || id.includes('prism')) return 'vendor-markdown';
+          if (id.includes('react-router') || id.includes('react-dom') || id.includes('/react/')) return 'vendor-react';
+        },
+      },
+    },
   },
   test: {
     environment: 'node',

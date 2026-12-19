@@ -67,6 +67,6 @@ export const videoById = Object.fromEntries(
   playlists.flatMap((p) => p.videos.map((v, i) => [v.id, { ...v, index: i + 1, playlistId: p.id, playlistTitle: p.title, channel: p.channel }])),
 );
 export const videoUrl = (v) =>
-  v.playlistId && v.playlistId !== 'singles' ? `https://www.youtube.com/watch?v=${v.id}&list=${v.playlistId}` : `https://www.youtube.com/watch?v=${v.id}`;
+  v.url || (v.playlistId && v.playlistId !== 'singles' ? `https://www.youtube.com/watch?v=${v.id}&list=${v.playlistId}` : `https://www.youtube.com/watch?v=${v.id}`);
 export const youtubeSearchUrl = (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
 export const thumbUrl = (id) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;

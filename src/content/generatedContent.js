@@ -18,21 +18,269 @@ function lessonVideos(module) {
   return videosForModule(module, Math.min(6, module.topics.length));
 }
 
-function explainTopic(module, topic) {
-  const name = topic.title.toLowerCase();
-  const detail = topic.detail || `${topic.title} is part of ${module.name}.`;
-  const category = module.name.toLowerCase();
-  let practice = 'Make the rule observable: write down the input, expected output, and one failure case before wiring the concept into the larger application.';
-  if (/cache/.test(name)) practice = 'Give every cached value a key, an expiry, and an invalidation rule. Test that a changed input cannot reuse a stale result.';
-  else if (/retriev|search|rank|chunk|embed|vector/.test(`${name} ${category}`)) practice = 'Keep a small set of query/document examples and inspect the retrieved ids before adding generation. Measure recall and ranking quality separately.';
-  else if (/eval|benchmark|regression|metric/.test(`${name} ${category}`)) practice = 'Write a tiny, versioned evaluation set first. Store the expected outcome and compare each candidate with the same cases.';
-  else if (/agent|tool|harness|context|orchestrat/.test(`${name} ${category}`)) practice = 'Treat model output as a proposal. Validate tool names and arguments in code, keep explicit state, and bound the number of steps.';
-  else if (/security|inject|privacy|governance|red team/.test(`${name} ${category}`)) practice = 'Assume user input and retrieved text may be adversarial. Enforce permissions and output checks in deterministic code, then test the denial path.';
-  else if (/deploy|container|docker|rollback|ci\/cd|serving/.test(`${name} ${category}`)) practice = 'Make the deployment repeatable: commit configuration, keep secrets outside the image, add a health check, and rehearse a rollback.';
-  else if (/fine.?tun|lora|distill|adapter|training/.test(`${name} ${category}`)) practice = 'Keep a held-out set untouched, record the base model and training configuration, and compare against a strong prompted baseline.';
-  else if (/monitor|observab|incident|trace|logging/.test(`${name} ${category}`)) practice = 'Record a trace id, model/prompt version, latency, token use, outcome, and sanitized error so one failed request can be reconstructed.';
+function topicLens(module, topic) {
+  const text = `${topic.title} ${topic.detail || ''}`.toLowerCase();
+  const moduleName = module.name.toLowerCase();
+  if (/source contract|data contract|source owner|tenant and document identity|classification and sensitivity/.test(text)) return {
+    mechanism: 'A source contract names the owner, stable identity, schema version, update cadence, sensitivity, and deletion behavior. Validate records against that contract before creating derived chunks or embeddings.',
+    use: 'Use this before connecting a new database, file share, support system, or customer data feed to an AI pipeline.',
+    risk: 'Guessing identity or sensitivity creates duplicate records and can expose one tenant’s data to another. Keep compatibility rules and access labels explicit.',
+    check: 'Validate a conforming record, reject a missing required field, and prove that two tenants cannot share the same effective document key.',
+  };
+  if (/batch|stream|watermark|cursor|checkpoint|backfill|dead-letter|incremental/.test(text)) return {
+    mechanism: 'Persist a source cursor or watermark only after the records in that interval are safely written. Use stable ids so replaying the same interval is harmless, and isolate poison records instead of blocking all later work.',
+    use: 'Choose batch for scheduled, bounded refreshes; streaming or micro-batches when freshness needs justify the extra operational work.',
+    risk: 'Advancing a cursor before writes finish can silently skip records. Retrying without idempotency can duplicate them.',
+    check: 'Stop a run halfway through, restart from its checkpoint, and verify every source record appears once with no missing interval.',
+  };
+  if (/document parsing|format detection|parser routing|ocr|layout-aware|reading order|tables, headings|visual region|chunk boundaries/.test(text)) return {
+    mechanism: 'Route each file type to an appropriate parser, then preserve page, section, table, and source offsets as provenance on every extracted chunk. Send low-confidence OCR or malformed documents to a review path.',
+    use: 'Use layout-aware extraction when a PDF, spreadsheet, or scanned page carries meaning in headings, tables, or visual placement.',
+    risk: 'Flattening a document can separate a value from its heading or remove the source location needed for a citation. Keep the original reference and extraction confidence.',
+    check: 'Parse one text document and one scanned page; compare the resulting text and citations with the original page and table positions.',
+  };
+  if (/data quality|dedup|duplicate|content hash|checksum|pii|redaction/.test(text)) return {
+    mechanism: 'Validate both shape and domain meaning, normalize before hashing, and separate accepted, quarantined, and duplicate records. Keep a link from a canonical record back to every source that contributed it.',
+    use: 'Use these checks before data reaches a vector index, fine-tuning set, evaluation corpus, or model prompt.',
+    risk: 'Over-aggressive normalization can merge distinct records, while incomplete redaction can leak identifiers into logs or embeddings.',
+    check: 'Feed an exact duplicate, a near duplicate, a malformed row, and a record with a sensitive field; verify the expected accept or quarantine path.',
+  };
+  if (/dataset|annotation guideline|sampling and coverage|inter-annotator|leakage|train, validation and test/.test(text)) return {
+    mechanism: 'Define labels before collecting examples, sample across the real input distribution, and split by source or conversation group before tuning. Keep a held-out test set separate from decisions made during development.',
+    use: 'Use a curated dataset for offline evaluation, model adaptation, or regression checks when quality claims must be repeatable.',
+    risk: 'Near-duplicates or shared conversations across train and test make scores look better than real-world performance. Ambiguous label rules create noisy ground truth.',
+    check: 'Review a sample with two annotators, measure disagreement, and confirm no group id appears in more than one split.',
+  };
+  if (/lineage|re-index|embedding model migration|deletion propagation|knowledge lifecycle|versioned transformations/.test(text)) return {
+    mechanism: 'Record which source version, parser, chunker, embedding model, and index build produced each derived item. Build a replacement index alongside the current one, evaluate it, then switch a versioned pointer.',
+    use: 'Use lineage to explain a citation, reproduce an answer, reprocess a changed source, or roll back a bad parser or embedding release.',
+    risk: 'Changing an embedding space in place makes old and new vectors incompatible. A revoked source also has to disappear from caches and derived indexes, not only from its origin.',
+    check: 'Trace one answer back to its source version and index build, then simulate a re-index and deletion without breaking the active index.',
+  };
+  if (/security|inject|jailbreak|privacy|permission|approval|sandbox|governance|red team/.test(text)) return {
+    mechanism: 'Treat user text, retrieved documents, and model-selected actions as untrusted. Enforce identity, permissions, schemas, and risk limits in application code before a tool can read or change anything.',
+    use: 'Use this at every boundary where content could influence an answer, expose private data, or cause an external side effect.',
+    risk: 'A prompt that says “ignore malicious instructions” is not an access-control rule. Test that unauthorized requests are denied even when the model argues for them.',
+    check: 'Write one allowed request and one denied request, then assert the denied path produces no tool call or data change.',
+  };
+  if (/eval|benchmark|regression|metric|golden|faithfulness|precision|recall|quality gate/.test(text)) return {
+    mechanism: 'An evaluation is a repeatable comparison: keep representative inputs and expected properties fixed, run the same candidate versions, and inspect both aggregate scores and individual failures.',
+    use: 'Use a small hand-checked set while developing, then add production failures and edge cases to a versioned regression set.',
+    risk: 'A single average can hide a serious regression in one user group or failure type. Keep the case-level result, dataset version, model version, and evaluation settings.',
+    check: 'Change one component at a time and report quality alongside latency, cost, and failure rate.',
+  };
+  if (/retriev|search|rank|chunk|embed|vector|bm25|sparse|dense|citation|rag/.test(text)) return {
+    mechanism: 'Retrieval turns a question into a bounded set of evidence. The system searches, ranks candidates, applies access filters, and carries source ids forward so generation can cite what it actually received.',
+    use: 'Use it when answers must reflect private, changing, or document-specific information that is not guaranteed to be in model weights.',
+    risk: 'A fluent answer cannot repair missing evidence. Inspect retrieved ids and text before tuning the prompt; filter by tenant before exposing a chunk to the model.',
+    check: 'For a small query set, record the expected source ids and measure whether useful evidence appears in the top k results.',
+  };
+  if (/agent|tool|harness|orchestrat|handoff|workflow|sub-agent|multi-agent|state machine/.test(text)) return {
+    mechanism: 'Keep an explicit state object. The model proposes the next action; the application validates it, runs an allowed operation, records the result, and decides whether to continue or stop.',
+    use: 'Use an agent loop only when the next step depends on information returned by an earlier step. Keep known sequences as ordinary workflows.',
+    risk: 'Unbounded loops, shared mutable state, and trusting tool arguments can create duplicate actions or permission escapes. Set step and time budgets and make effects idempotent.',
+    check: 'Trace one successful run and one failed tool call; verify the run can recover or stop with a useful status.',
+  };
+  if (/cache/.test(text)) return {
+    mechanism: 'A cache maps a stable key to a prior value for a bounded time. The key must include every input that changes the answer, and invalidation must follow source, prompt, model, or permission changes.',
+    use: 'Cache deterministic lookups, repeated retrieval work, or provider-supported stable prompt prefixes when the freshness and privacy rules allow it.',
+    risk: 'A high hit rate is not a win if users receive stale or cross-tenant data. Include tenant scope and version information in keys and measure saved cost against stale-result incidents.',
+    check: 'Repeat a request to confirm a hit, then change one key input and prove the previous value is not reused.',
+  };
+  if (/context|token|prompt|instruction/.test(text)) return {
+    mechanism: 'Context is the finite input the model can use for one call. Select the stable instructions, current task state, and most relevant evidence first; order and label them so sources and trust levels remain clear.',
+    use: 'Use a context budget whenever prompts include retrieved documents, conversation history, tool results, or long-running task state.',
+    risk: 'More context can increase latency and distract the model. Do not silently truncate the user request or mix trusted instructions with untrusted retrieved text.',
+    check: 'Track token use and answer quality while removing one low-value section at a time.',
+  };
+  if (/ingest|dataset|source|document|lineage|parse|backfill|watermark|schema|label|dedup/.test(text)) return {
+    mechanism: 'A data pipeline reads a source, validates its contract, transforms it into a versioned record, and writes it using a stable identity. Persist progress so replay can resume safely.',
+    use: 'Use incremental ingestion for knowledge that changes over time, and preserve source id, version, timestamps, and access labels through parsing and indexing.',
+    risk: 'A retry must not create duplicate chunks, keep revoked content alive, or lose which source produced a derived record. Make writes idempotent and deletion propagation explicit.',
+    check: 'Replay one source record twice, update it once, then revoke it; verify each state appears exactly where expected.',
+  };
+  if (/monitor|observab|feedback|incident|trace|logging|rollback|alert/.test(text)) return {
+    mechanism: 'Attach one request or run id across the application, model, retrieval, and tool calls. Record bounded, sanitized events so latency, token use, status, and failure stage can be joined later.',
+    use: 'Use traces for a single request path, metrics for trends and alerts, and feedback or evaluation cases to turn user-visible failures into improvements.',
+    risk: 'Logs can leak prompts, secrets, or personal data. Define redaction and retention before logging content; record ids and measurements when raw text is not needed.',
+    check: 'Create one known failing request and confirm you can locate its trace, stage, error category, and version without exposing the secret input.',
+  };
+  if (/quota|capacity|cost|budget|throughput|latency|token usage/.test(text)) return {
+    mechanism: 'Estimate demand from request volume, concurrency, input/output size, and retry behavior. Compare that demand with rate limits and a cost model before increasing capacity.',
+    use: 'Use this before launch, a quota request, a batch job, or a model-routing decision; revisit estimates with observed traffic.',
+    risk: 'Average traffic hides peaks, and retries add load exactly when a provider is unhealthy. Include peak factors, output tokens, retries, and a spend limit.',
+    check: 'State assumptions, calculate a baseline and peak, then compare the estimate with one day of measured usage.',
+  };
+  if (/deploy|docker|container|ci\/cd|cloud|serving|rollout|release/.test(text)) return {
+    mechanism: 'Package a repeatable artifact, inject environment-specific configuration at runtime, check readiness, then route traffic gradually while observing health.',
+    use: 'Use the same build and validation steps in local development and CI; keep secrets outside images and make a known-good version available for rollback.',
+    risk: 'A process that starts is not necessarily ready. Check dependency health and schema compatibility before sending traffic, and avoid deploying mutable image tags.',
+    check: 'Build from a clean checkout, start the artifact, call its health endpoint, and rehearse rollback to the previous version.',
+  };
+  if (/fine.?tun|lora|dpo|distill|adapter|training|model adaptation/.test(text)) return {
+    mechanism: 'Treat adaptation as a measured change to a baseline. Freeze a held-out set, version the model, data, template, and configuration together, and compare quality and serving behavior after export.',
+    use: 'Use fine-tuning for a repeated behavior or format gap that prompting and retrieval do not solve reliably and that has enough representative training data.',
+    risk: 'A training score can improve while held-out quality, safety, latency, or cost gets worse. Keep the test set untouched and validate the deployed tokenizer and template.',
+    check: 'Promote only when the candidate clears quality and regression thresholds and fits the serving budget.',
+  };
+  if (/async|concurren|thread|parallel|batch/.test(text)) return {
+    mechanism: 'Concurrency overlaps independent waits; parallelism runs computation at the same time. Bound in-flight work and preserve a result id for each input so retries and partial failures stay understandable.',
+    use: 'Use async or threads for network and disk waits; use processes or native vectorized libraries for CPU-bound work.',
+    risk: 'Unbounded fan-out can hit rate limits or exhaust memory, while blocking calls can stall an event loop. Set deadlines, concurrency limits, and a deliberate failure policy.',
+    check: 'Measure sequential and bounded-concurrent runs on the same inputs, then compare total time, error rate, and resource use.',
+  };
+  if (/sql|database|postgres|persistence|query/.test(text)) return {
+    mechanism: 'Store records with stable keys and explicit ownership, validate input before writing, and use parameterized queries so values remain data rather than executable SQL.',
+    use: 'Use relational storage for records that need transactions, constraints, joins, or auditable ownership; add indexes after measuring the real query.',
+    risk: 'String-building a query can enable injection, and an index can slow writes or consume storage. Check tenant filters and inspect the query plan.',
+    check: 'Test a normal read, a missing row, a duplicate key, and an input containing quotes or SQL-like text.',
+  };
+  if (/interview|portfolio|behavior|communication|staying current|positioning/.test(`${text} ${moduleName}`)) return {
+    mechanism: 'Give a short answer in a stable order: clarify the goal, state assumptions, explain the decision, compare one alternative, then give evidence and a limitation.',
+    use: 'Use this structure for architecture, project-defense, incident, and behavioral questions; let the interviewer ask for implementation detail before going deeper.',
+    risk: 'Listing frameworks without explaining the requirement makes the answer hard to evaluate. Do not invent metrics; say what you would measure when evidence is missing.',
+    check: 'Practise a two-minute answer and verify it includes the problem, your decision, a measured result or validation plan, and what you would change next.',
+  };
+  return {
+    mechanism: `Start with the inputs and expected result for ${topic.title}. Make the decision rule explicit, keep it at one clear boundary, and record enough evidence to explain the outcome.`,
+    use: `Apply it when building ${module.name.toLowerCase()}; connect it to the module outcome rather than treating it as an isolated definition.`,
+    risk: 'A happy-path demo can hide invalid inputs, missing data, or an unexpected dependency failure. Define the behavior before adding more framework or model complexity.',
+    check: 'Write one normal input, one boundary input, and one failure case; state the expected result for each before implementing.',
+  };
+}
 
-  return `**Plain idea.** ${detail}\n\n**How to work with it.** ${practice}\n\n**Check your understanding.** Explain which input would make this behavior change, what you would measure, and how you would notice a failure before users report it.`;
+function exampleForTopic(module, topic) {
+  const text = `${topic.title} ${topic.detail || ''}`.toLowerCase();
+  if (/source contract|data contract|source owner|tenant and document identity/.test(text)) return {
+    title: 'Validate a source contract before ingestion', language: 'python',
+    code: `REQUIRED = {"document_id", "tenant_id", "text", "source_version"}\n\n\ndef validate_record(record: dict) -> dict:\n    missing = REQUIRED - record.keys()\n    if missing:\n        raise ValueError(f"missing fields: {sorted(missing)}")\n    if not record["text"].strip():\n        raise ValueError("text must not be empty")\n    return {**record, "document_id": str(record["document_id"]).strip()}`,
+    explanation: 'Reject invalid source data before it is parsed, indexed, or sent to a model.',
+    output: 'A validated record with a stable document id and explicit tenant ownership.',
+  };
+  if (/batch|stream|watermark|cursor|checkpoint|backfill|dead-letter|incremental/.test(text)) return {
+    title: 'Advance a durable ingestion cursor safely', language: 'python',
+    code: `def ingest_page(records, cursor, store):\n    for record in records:\n        store.upsert(record["id"], record)  # stable key makes replay safe\n    next_cursor = records[-1]["updated_at"] if records else cursor\n    store.save_checkpoint(next_cursor)  # only after writes complete\n    return next_cursor`,
+    explanation: 'If a worker stops before the checkpoint, it can replay the page without creating duplicates.',
+    output: 'The saved cursor always describes the last fully written page.',
+  };
+  if (/document parsing|format detection|parser routing|ocr|layout-aware|reading order|tables, headings|visual region|chunk boundaries/.test(text)) return {
+    title: 'Keep provenance when turning a page into a chunk', language: 'python',
+    code: `def make_chunk(document_id, version, page, heading, text):\n    body = text.strip()\n    if not body:\n        return None\n    return {\n        "id": f"{document_id}:{version}:{page}:{heading}",\n        "document_id": document_id,\n        "version": version,\n        "page": page,\n        "heading": heading,\n        "text": body,\n    }`,
+    explanation: 'Keep location metadata beside the extracted text so retrieval results can be checked against the original document.',
+    output: 'A non-empty chunk with a reproducible id and page/section provenance.',
+  };
+  if (/data quality|dedup|duplicate|content hash|checksum|pii|redaction/.test(text)) return {
+    title: 'Quarantine invalid and duplicate records', language: 'python',
+    code: `from hashlib import sha256\n\nseen = set()\naccepted, quarantined = [], []\nfor row in rows:\n    text = str(row.get("text", "")).strip()\n    if not text or row.get("contains_unredacted_pii"):\n        quarantined.append(row["id"])\n        continue\n    digest = sha256(text.encode("utf-8")).hexdigest()\n    if digest not in seen:\n        accepted.append(row)\n        seen.add(digest)`,
+    explanation: 'Normalize before hashing and keep quarantine reasons so rejected records can be repaired instead of silently disappearing.',
+    output: 'Accepted unique records are separated from invalid or sensitive records.',
+  };
+  if (/dataset|annotation guideline|sampling and coverage|inter-annotator|leakage|train, validation and test/.test(text)) return {
+    title: 'Split examples by source group to prevent leakage', language: 'python',
+    code: `examples = [\n    {"id": "a1", "group": "thread-1"},\n    {"id": "a2", "group": "thread-1"},\n    {"id": "b1", "group": "thread-2"},\n]\ntrain_groups = {"thread-1"}\ntest_groups = {"thread-2"}\ntrain = [row for row in examples if row["group"] in train_groups]\ntest = [row for row in examples if row["group"] in test_groups]\nassert not ({row["group"] for row in train} & {row["group"] for row in test})`,
+    explanation: 'Related examples stay together in one split, preventing a near-duplicate from leaking into the held-out test set.',
+    output: 'The assertion passes because training and test groups do not overlap.',
+  };
+  if (/lineage|re-index|embedding model migration|deletion propagation|knowledge lifecycle|versioned transformations/.test(text)) return {
+    title: 'Track versions behind an index release', language: 'python',
+    code: `index_build = {\n    "source_version": "2026-12-18",\n    "parser_version": "parser-v4",\n    "chunker_version": "chunk-v2",\n    "embedding_model": "embed-v3",\n    "status": "staged",\n}\n\ndef promote(build, evaluation):\n    if evaluation["recall_at_10"] < 0.85:\n        raise ValueError("staged index did not pass retrieval gate")\n    build["status"] = "active"\n    return build`,
+    explanation: 'Keep the old index available until the staged build passes evaluation; promote by version, not by overwriting in place.',
+    output: 'An evaluated build becomes active with its lineage attached.',
+  };
+  if (/permission|approval|prompt injection|jailbreak|security|sandbox|authorization|untrusted/.test(text)) return {
+    title: 'A permission gate for untrusted actions', language: 'python',
+    code: `ALLOWED_TOOLS = {"search_docs", "read_ticket"}\n\n\ndef authorize(name: str, args: dict, user) -> dict:\n    if name not in ALLOWED_TOOLS:\n        raise PermissionError("tool is not allowed")\n    if name == "read_ticket" and not user.can_read(args["ticket_id"]):\n        raise PermissionError("ticket access denied")\n    return args\n\n\n# Validate before calling the tool; the model never grants permission.`,
+    explanation: 'The allow-list and user permission check run in normal application code, outside the model.',
+    output: 'Allowed calls continue; unknown tools and out-of-scope records raise PermissionError.',
+  };
+  if (/eval|benchmark|regression|metric|golden|faithfulness|precision|recall/.test(text)) return {
+    title: 'Measure an evaluation set case by case', language: 'python',
+    code: `cases = [\n    {"input": "refund status", "expected": "lookup_refund"},\n    {"input": "hello", "expected": None},\n]\n\ndef evaluate(route, examples):\n    rows = [{**case, "actual": route(case["input"])} for case in examples]\n    passed = sum(row["actual"] == row["expected"] for row in rows)\n    return {"accuracy": passed / len(rows), "rows": rows}\n\n\nprint(evaluate(lambda text: "lookup_refund" if "refund" in text else None, cases))`,
+    explanation: 'Keep case-level rows so a score change can be traced to a specific input.',
+    output: "{'accuracy': 1.0, 'rows': [...]} ",
+  };
+  if (/retriev|search|rank|chunk|embed|vector|bm25|sparse|dense|rag/.test(text)) return {
+    title: 'Combine sparse and dense rankings', language: 'python',
+    code: `def rrf(*ranked_lists: list[str], k: int = 60) -> list[tuple[str, float]]:\n    scores: dict[str, float] = {}\n    for results in ranked_lists:\n        for rank, doc_id in enumerate(results, start=1):\n            scores[doc_id] = scores.get(doc_id, 0.0) + 1 / (k + rank)\n    return sorted(scores.items(), key=lambda row: row[1], reverse=True)\n\n\nbm25 = ["policy-7", "guide-2"]\ndense = ["guide-2", "policy-7"]\nprint(rrf(bm25, dense))`,
+    explanation: 'Reciprocal-rank fusion combines positions without assuming lexical and vector scores use the same scale.',
+    output: "Both documents rank highly because each appears near the top of both lists.",
+  };
+  if (/agent|tool|harness|orchestrat|handoff|workflow|multi-agent|sub-agent/.test(text)) return {
+    title: 'Bound a model-proposed tool loop', language: 'python',
+    code: `MAX_STEPS = 4\n\n\ndef run_agent(state, model, tools):\n    for step in range(MAX_STEPS):\n        decision = model(state)\n        if decision["type"] == "final":\n            return decision["text"]\n        name = decision["tool"]\n        if name not in tools:\n            raise ValueError(f"unknown tool: {name}")\n        result = tools[name](decision["args"])\n        state["observations"].append({"tool": name, "result": result})\n    raise TimeoutError("step budget reached")`,
+    explanation: 'The application owns validation, tool execution, state updates, and the stop condition.',
+    output: 'Returns a final answer or stops with an explicit error after four steps.',
+  };
+  if (/cache/.test(text)) return {
+    title: 'Give cached values a key and expiry', language: 'python',
+    code: `from time import monotonic\n\n\ndef make_cache_key(tenant_id: str, prompt_version: str, question: str) -> tuple[str, str, str]:\n    return tenant_id, prompt_version, question.strip()\n\n\ncache = {}\nkey = make_cache_key("tenant-7", "prompt-v3", "What changed?")\ncache[key] = (monotonic() + 30, {"answer": "..."})\nexpires_at, value = cache[key]\nif monotonic() < expires_at:\n    print("cache hit", value)`,
+    explanation: 'Tenant and prompt version are part of the key; a production cache should also bound size and define invalidation.',
+    output: 'The value can be reused only for this tenant, prompt version, and unexpired key.',
+  };
+  if (/context|token|prompt|instruction/.test(text)) return {
+    title: 'Select evidence within a context budget', language: 'python',
+    code: `def fit_context(chunks: list[dict], budget: int) -> list[dict]:\n    selected = []\n    used = 0\n    for chunk in sorted(chunks, key=lambda item: item["score"], reverse=True):\n        size = chunk["estimated_tokens"]\n        if used + size <= budget:\n            selected.append(chunk)\n            used += size\n    return selected\n\n\ncontext = fit_context(\n    [{"id": "a", "score": 0.9, "estimated_tokens": 120}],\n    budget=500,\n)`,
+    explanation: 'Preserve source ids and ordering with each selected chunk so the answer can be checked and cited.',
+    output: 'A relevance-ranked list that fits the configured token budget.',
+  };
+  if (/ingest|dataset|source|document|lineage|parse|backfill|watermark|schema|label|dedup/.test(text)) return {
+    title: 'Validate and fingerprint a source record', language: 'python',
+    code: `from hashlib import sha256\n\n\ndef normalize(record: dict) -> dict:\n    source_id = str(record.get("id", "")).strip()\n    body = str(record.get("text", "")).strip()\n    if not source_id or not body:\n        raise ValueError("id and non-empty text are required")\n    return {\n        "id": source_id,\n        "text": body,\n        "content_hash": sha256(body.encode("utf-8")).hexdigest(),\n        "source_version": str(record.get("version", "unknown")),\n    }`,
+    explanation: 'A stable id supports idempotent writes, while the hash detects whether parsing or embedding needs to run again.',
+    output: 'A validated record with a stable source id, content hash, and version.',
+  };
+  if (/monitor|observab|feedback|incident|trace|logging|rollback|alert/.test(text)) return {
+    title: 'Record a sanitized request event', language: 'python',
+    code: `from time import perf_counter\n\n\ndef run_with_timing(request_id: str, operation):\n    started = perf_counter()\n    try:\n        result = operation()\n        status = "ok"\n        return result\n    except Exception as exc:\n        status = type(exc).__name__\n        raise\n    finally:\n        elapsed_ms = (perf_counter() - started) * 1000\n        print({"request_id": request_id, "status": status, "latency_ms": round(elapsed_ms, 1)})`,
+    explanation: 'Log correlation ids and measurements; avoid logging raw prompts, credentials, or personal data by default.',
+    output: 'One event records whether the operation succeeded and how long it took.',
+  };
+  if (/quota|capacity|cost|budget|throughput|latency/.test(text)) return {
+    title: 'Estimate request rate and model spend', language: 'python',
+    code: `daily_requests = 24_000\naverage_input_tokens = 1_200\naverage_output_tokens = 250\ninput_price_per_million = 0.50\noutput_price_per_million = 1.50\n\ninput_cost = daily_requests * average_input_tokens * input_price_per_million / 1_000_000\noutput_cost = daily_requests * average_output_tokens * output_price_per_million / 1_000_000\nprint(round(input_cost + output_cost, 2))`,
+    explanation: 'This simple estimate makes input and output assumptions visible. Add peak traffic, retries, caching, and provider-specific rates before making a capacity decision.',
+    output: 'Daily estimated model cost in the same currency as the rate inputs.',
+  };
+  if (/deploy|docker|container|ci\/cd|cloud|serving|rollout|release/.test(text)) return {
+    title: 'Fail a release when checks or health fail', language: 'yaml',
+    code: `steps:\n  - name: Validate curriculum and code\n    run: |\n      npm ci\n      npm run validate:content\n      npm run build\n  - name: Publish only after checks pass\n    if: success()\n    run: echo "publish the immutable build artifact"`,
+    explanation: 'The same checks run before a release; keep credentials in the CI secret store and publish an immutable artifact.',
+    output: 'The publish step is skipped if validation or the build fails.',
+  };
+  if (/fine.?tun|lora|dpo|distill|adapter|training/.test(text)) return {
+    title: 'Promote an adapted model only after comparison', language: 'python',
+    code: `def should_promote(baseline: dict, candidate: dict) -> bool:\n    quality_gain = candidate["held_out_score"] - baseline["held_out_score"]\n    return (\n        quality_gain >= 0.02\n        and candidate["regressions"] == 0\n        and candidate["latency_ms"] <= candidate["latency_budget_ms"]\n    )`,
+    explanation: 'The held-out set stays fixed; promotion checks quality gain, regressions, and serving latency together.',
+    output: 'True only when the candidate clears all promotion conditions.',
+  };
+  if (/async|concurren|thread|parallel|batch/.test(text)) return {
+    title: 'Bound concurrent network work', language: 'python',
+    code: `import asyncio\n\n\nasync def fetch_all(client, urls: list[str]) -> list[dict]:\n    limit = asyncio.Semaphore(8)\n\n    async def bounded(url: str) -> dict:\n        async with limit:\n            return await client.get(url, timeout=10)\n\n    return await asyncio.gather(*(bounded(url) for url in urls))`,
+    explanation: 'The semaphore caps in-flight requests. Use an async client and a deadline so one slow dependency cannot hold the whole run forever.',
+    output: 'At most eight requests are in flight at a time.',
+  };
+  if (/sql|database|postgres|persistence|query/.test(text)) return {
+    title: 'Use a parameterized, tenant-scoped query', language: 'sql',
+    code: `SELECT document_id, source_version, updated_at\nFROM documents\nWHERE tenant_id = $1\n  AND updated_at >= $2\nORDER BY updated_at DESC\nLIMIT 100;`,
+    explanation: 'Pass tenant id and date as driver parameters; do not concatenate user text into SQL.',
+    output: 'At most 100 recent documents belonging to the requested tenant.',
+  };
+  if (/interview|portfolio|behavior|communication|staying current|positioning/.test(`${text} ${module.name.toLowerCase()}`)) return {
+    title: 'Structure a concise interview answer', language: 'text',
+    code: `Problem: Who needed what, and under which constraints?\nDecision: What did you choose, and what alternative did you compare?\nEvidence: What changed in quality, latency, cost, or reliability?\nLearning: What limitation remains, and what would you improve next?`,
+    explanation: 'Replace each line with a real project example. Use measured evidence when available and state assumptions when it is not.',
+    output: 'A clear answer that explains the decision and its evidence, not just the tools used.',
+  };
+  return null;
+}
+
+function explainTopic(module, topic) {
+  const detail = topic.detail || `${topic.title} is part of ${module.name}.`;
+  const example = exampleForTopic(module, topic);
+  const workedExample = example
+    ? `**Worked example — ${example.title}.**\n\n\`\`\`${example.language}\n${example.code}\n\`\`\`\n\n${example.explanation}`
+    : `**Worked example.** In ${module.name.toLowerCase()}, take one real input, apply the rule for ${topic.title}, and write down the expected output before calling the next component.`;
+  return `**Core idea.** ${detail}\n\n${workedExample}`;
 }
 
 function termsFor(module) {
@@ -222,36 +470,47 @@ export function createGuide(moduleId) {
   const primary = codeFor(module);
   const topics = module.topics;
   const topicNotes = Object.fromEntries(topics.map((topic) => [topic.title, explainTopic(module, topic)]));
-  const interview = Array.from({ length: 6 }, (_, index) => {
+  const topicExamples = [...new Map(topics.map((topic) => exampleForTopic(module, topic)).filter(Boolean).map((example) => [example.title, example])).values()];
+  const codeExamples = [primary, ...topicExamples, secondExample(module)].slice(0, 4);
+  const interviewPrompts = [
+    (topic) => `Explain ${topic.title} in plain language and give one practical use case.`,
+    (topic) => `Walk me through how ${topic.title} works from input to result.`,
+    (topic) => `When would you use ${topic.title}, and what alternative would you compare it with?`,
+    (topic) => `What can go wrong with ${topic.title}, and how would you contain the failure?`,
+    (topic) => `How would you verify that ${topic.title} is working correctly?`,
+    (topic) => `How would you adapt ${topic.title} when traffic, data volume, or risk increases?`,
+  ];
+  const interview = Array.from({ length: Math.max(6, topics.length) }, (_, index) => {
     const topic = topics[index % topics.length];
+    const lens = topicLens(module, topic);
     return {
-      q: `${index >= topics.length ? 'Follow-up: ' : ''}How would you explain ${topic.title} to a teammate, and how would you verify it in a real application?`,
-      a: `Start with the behavior: ${topic.detail || topic.title}. Then describe the boundary where it belongs in ${module.name}, the metric or test you would use, and the failure case you would handle. A strong implementation makes that behavior explicit and observable rather than depending on a prompt or an undocumented assumption.`,
-      level: index < 2 ? 'basic' : index < 4 ? 'intermediate' : 'advanced',
+      q: interviewPrompts[index % interviewPrompts.length](topic),
+      a: `Start with the core idea: ${topic.detail || topic.title}. ${lens.mechanism} ${lens.use} I would verify the result by following this check: ${lens.check} The main failure to guard against is: ${lens.risk}`,
+      level: index % 3 === 0 ? 'basic' : index % 3 === 1 ? 'intermediate' : 'advanced',
       tags: [topic.title, module.name],
     };
   });
   const gotchas = topics.slice(0, 3).map((topic) => ({
     title: `Do not skip the failure case for ${topic.title.toLowerCase()}`,
-    body: `The happy path is not enough. ${explainTopic(module, topic).split('\n\n')[1].replace(/^\*\*How to work with it\.\*\* /, '')} Capture a representative failure as a repeatable check.`,
+    body: `${topic.detail || topic.title} ${topicLens(module, topic).risk} Capture a representative failure as a repeatable check.`,
   }));
   if (gotchas.length < 2) gotchas.push({
     title: 'Treat a happy path as the whole design',
     body: 'Also cover missing data, timeouts, invalid output, and denied access. Make at least one of those cases repeatable so a later edit cannot quietly remove the safeguard.',
   });
-  const cheatsheet = topics.slice(0, 8).map((topic) => ({ term: topic.title, detail: topic.detail || topic.title }));
+  const cheatsheet = topics.slice(0, 8).map((topic) => ({ k: topic.title, v: topic.detail || topic.title }));
   for (const item of [
-    { term: 'State the boundary', detail: 'Identify which component owns the decision and which data it receives.' },
-    { term: 'Measure before scaling', detail: 'Capture a baseline for correctness, latency, cost, and failure rate.' },
-    { term: 'Keep a regression case', detail: 'Save representative success and failure inputs with expected outcomes.' },
-    { term: 'Review the failure path', detail: 'Bound retries and return an actionable error instead of hiding the failure.' },
-    { term: 'Record the version', detail: 'Attach model, prompt, schema, or configuration versions to the result.' },
-  ]) if (cheatsheet.length < 5) cheatsheet.push(item);
+    { k: 'State the boundary', v: 'Identify which component owns the decision and which data it receives.' },
+    { k: 'Measure before scaling', v: 'Capture a baseline for correctness, latency, cost, and failure rate.' },
+    { k: 'Keep a regression case', v: 'Save representative success and failure inputs with expected outcomes.' },
+    { k: 'Review the failure path', v: 'Bound retries and return an actionable error instead of hiding the failure.' },
+    { k: 'Record the version', v: 'Attach model, prompt, schema, or configuration versions to the result.' },
+  ]) if (cheatsheet.length < 10) cheatsheet.push(item);
 
   return {
     summary: `${module.outcome || `Learn ${module.name} from first principles.`} This guide works through the ideas in order, connects them to runnable examples, and ends with interview practice.`,
     difficulty: module.level <= 3 ? 'beginner' : module.level <= 8 ? 'intermediate' : 'advanced',
-    estMinutes: Math.max(45, (module.sessions || 2) * 35),
+    estMinutes: Math.max(60, (module.sessions || 2) * 35, topics.length * 7 + 50),
     whyInterviewersAsk: [
       `${module.name} appears in real AI engineering work because teams need to explain not only what a component does, but how it behaves when inputs, models, or dependencies fail.`,
       `The module outcome is practical: ${module.outcome || level.scope}`, 
@@ -264,12 +523,12 @@ export function createGuide(moduleId) {
       precise: `A dependable ${module.name.toLowerCase()} implementation defines inputs, invariants, ownership boundaries, and observable failure behavior. It can be evaluated on representative cases, changed without silently invalidating downstream assumptions, and explained using concrete evidence.`,
       internals: topics.slice(0, 6).map((topic, index) => ({
         heading: `${index + 1}. ${topic.title}`,
-        body: `${topic.detail || `Understand ${topic.title} as part of ${module.name}.`}\n\nTurn this idea into a small implementation and check it on a valid input, a boundary input, and one realistic failure.`,
+        body: `**Core idea:** ${topic.detail || `Understand ${topic.title} as part of ${module.name}.`}\n\n**How the mechanism works:** ${topicLens(module, topic).mechanism}\n\n**Where it belongs:** ${topicLens(module, topic).use}\n\n**Boundary check:** ${topicLens(module, topic).check}`,
       })),
     },
     animations: [animationFor(module)],
     topicNotes,
-    codeExamples: [primary, secondExample(module)],
+    codeExamples,
     gotchas,
     tradeoffs: [
       {
@@ -285,7 +544,20 @@ export function createGuide(moduleId) {
         useWhen: 'Choose it when a requirement is met and you can explain its behavior and exit path.',
       },
     ],
-    practice: `Build a small vertical slice for ${module.name}: write one successful case, one failure case, and a short explanation of the observable evidence that proves each result.`,
+    practice: {
+      title: `Build a verified ${module.name.toLowerCase()} slice`,
+      steps: [
+        `Choose one topic from this module and write down its input, expected result, and the boundary where the rule belongs.`,
+        `Implement the smallest runnable version with a relevant code example above; keep secrets and provider-specific configuration outside the source.`,
+        'Add one normal case, one boundary case, and one realistic failure case. Make each expected result explicit.',
+        'Run the same cases twice and record the quality, latency, cost, or operational signal that matters for this module.',
+        'Write a short README with setup steps, one architecture choice, one limitation, and how a reviewer can reproduce the result.',
+      ],
+      stretch: [
+        'Turn the failure case into a regression check and add it to the module evaluation set.',
+        'Change one assumption, rerun the examples, and explain whether the original design still fits.',
+      ],
+    },
     interview,
     quiz: quizFor(module),
     cheatsheet,

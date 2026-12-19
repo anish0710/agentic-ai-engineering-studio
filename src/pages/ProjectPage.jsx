@@ -14,6 +14,7 @@ import PageLoader from '../components/common/PageLoader';
 import Markdown from '../components/common/Markdown';
 import CodeBlock from '../components/common/CodeBlock';
 import FlowAnimation from '../components/common/FlowAnimation';
+import OnThisPage from '../components/common/OnThisPage';
 import QACard from '../components/common/QACard';
 import { EmptyState, SectionHeading } from '../components/common/Section';
 import { VideoCard, useVideoPlayer } from '../components/common/Video';
@@ -86,8 +87,29 @@ export default function ProjectPage() {
 
   const checkedCount = (project.acceptance || []).filter((_, i) => checked[i]).length;
 
+  const tocItems = [
+    { id: 'architecture', label: 'Architecture & decisions', nested: false },
+    { id: 'system-flow', label: 'System flow', nested: false },
+    { id: 'structure', label: 'Repository structure', nested: false },
+    { id: 'milestones', label: 'Build milestones', nested: false },
+    (project.starterCode || []).length > 0 && { id: 'starter-code', label: 'Starter code', nested: false },
+    { id: 'definition-of-done', label: 'Definition of done', nested: false },
+    (project.interview || []).length > 0 && { id: 'interview', label: 'Defend it in an interview', nested: false },
+    (project.videos || []).length > 0 && { id: 'videos', label: 'Watch before you build', nested: false },
+  ].filter(Boolean);
+
   return (
-    <Box sx={{ maxWidth: 1060, mx: 'auto' }}>
+    <Box
+      sx={{
+        maxWidth: 1320,
+        mx: 'auto',
+        display: 'grid',
+        gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 250px' },
+        gap: { xs: 0, lg: 3 },
+        alignItems: 'start',
+      }}
+    >
+      <Box sx={{ minWidth: 0 }}>
       <Button component={RouterLink} to="/projects" size="small" startIcon={<ArrowBackRounded />} sx={{ mb: 2, color: 'text.secondary' }}>
         Projects
       </Button>
@@ -153,34 +175,60 @@ export default function ProjectPage() {
         )}
       </Box>
 
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.55fr 1fr' }, gap: 2.5, mb: 4 }}>
-        <Box component="section">
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1.55fr) minmax(0, 1fr)' },
+          gap: 2.5,
+          mb: 4,
+          width: '100%',
+          minWidth: 0,
+        }}
+      >
+        <Box component="section" id="architecture" sx={{ minWidth: 0, overflowX: 'auto', scrollMarginTop: 84 }}>
           <SectionHeading number={1}>Architecture &amp; decisions</SectionHeading>
           <Markdown>{project.architecture}</Markdown>
         </Box>
-        <Stack sx={{ gap: 2 }}>
-          <Card sx={{ p: 2 }}>
+        <Stack sx={{ gap: 2, minWidth: 0 }}>
+          <Card sx={{ p: 2, minWidth: 0, overflow: 'hidden' }}>
             <Typography variant="h4" sx={{ mb: 1.25 }}>
               Stack
             </Typography>
-            <Stack sx={{ gap: 1 }}>
+            <Stack sx={{ gap: 1.25 }}>
               {(project.stack || []).map((s) => (
-                <Box key={s.name} sx={{ display: 'flex', gap: 1.25, alignItems: 'flex-start' }}>
-                  <Chip label={s.name} size="small" sx={{ fontFamily: fonts.mono, flexShrink: 0 }} />
-                  <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.84rem' }}>
+                <Box
+                  key={s.name}
+                  sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'flex-start',
+                    gap: 0.4,
+                    minWidth: 0,
+                  }}
+                >
+                  <Chip
+                    label={s.name}
+                    size="small"
+                    sx={{
+                      fontFamily: fonts.mono,
+                      maxWidth: '100%',
+                      '& .MuiChip-label': { whiteSpace: 'normal', py: 0.25 },
+                    }}
+                  />
+                  <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.84rem', overflowWrap: 'anywhere' }}>
                     {s.purpose}
                   </Typography>
                 </Box>
               ))}
             </Stack>
           </Card>
-          <Card sx={{ p: 2 }}>
+          <Card sx={{ p: 2, minWidth: 0, overflow: 'hidden' }}>
             <Typography variant="h4" sx={{ mb: 1 }}>
               Deliverables
             </Typography>
             <Box component="ul" sx={{ m: 0, pl: 2.25 }}>
               {(meta.items || []).map((it) => (
-                <Typography component="li" variant="body2" key={it.title} sx={{ mb: 0.6, fontSize: '0.86rem' }}>
+                <Typography component="li" variant="body2" key={it.title} sx={{ mb: 0.6, fontSize: '0.86rem', overflowWrap: 'anywhere' }}>
                   <strong>{it.title}</strong> — {it.detail}
                 </Typography>
               ))}
@@ -189,12 +237,12 @@ export default function ProjectPage() {
         </Stack>
       </Box>
 
-      <Box component="section" sx={{ mb: 4 }}>
+      <Box component="section" id="system-flow" sx={{ mb: 4, scrollMarginTop: 84 }}>
         <SectionHeading number={2}>System flow</SectionHeading>
         {project.animation && <FlowAnimation animation={project.animation} />}
       </Box>
 
-      <Box component="section" sx={{ mb: 4 }}>
+      <Box component="section" id="structure" sx={{ mb: 4, scrollMarginTop: 84 }}>
         <SectionHeading number={3}>Repository structure</SectionHeading>
         <CodeBlock code={project.structure} language="text" title="Suggested layout" />
       </Box>
@@ -222,7 +270,7 @@ export default function ProjectPage() {
       </Box>
 
       {(project.starterCode || []).length > 0 && (
-        <Box component="section" sx={{ mb: 4 }}>
+        <Box component="section" id="starter-code" sx={{ mb: 4, scrollMarginTop: 84 }}>
           <SectionHeading number={5}>Starter code</SectionHeading>
           <Stack sx={{ gap: 2.5 }}>
             {project.starterCode.map((c, i) => (
@@ -238,7 +286,7 @@ export default function ProjectPage() {
         </Box>
       )}
 
-      <Box component="section" sx={{ mb: 4 }}>
+      <Box component="section" id="definition-of-done" sx={{ mb: 4, scrollMarginTop: 84 }}>
         <SectionHeading number={6}>Definition of done</SectionHeading>
         <Card sx={{ p: 1.5 }}>
           <Stack direction="row" sx={{ alignItems: 'center', gap: 1, px: 1, py: 0.75, mb: 0.5, flexWrap: 'wrap' }}>
@@ -261,7 +309,7 @@ export default function ProjectPage() {
       </Box>
 
       {(project.interview || []).length > 0 && (
-        <Box component="section" sx={{ mb: 4 }}>
+        <Box component="section" id="interview" sx={{ mb: 4, scrollMarginTop: 84 }}>
           <SectionHeading number={7}>Defend it in an interview</SectionHeading>
           <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1.75 }}>
             These are the follow-ups a strong interviewer will ask about this build. Rate your answer to add it to revision.
@@ -275,7 +323,7 @@ export default function ProjectPage() {
       )}
 
       {(project.videos || []).length > 0 && (
-        <Box component="section" sx={{ mb: 4 }}>
+        <Box component="section" id="videos" sx={{ mb: 4, scrollMarginTop: 84 }}>
           <SectionHeading number={8}>Watch before you build</SectionHeading>
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 1.5 }}>
             {project.videos.map((v) => (
@@ -306,6 +354,8 @@ export default function ProjectPage() {
       </Stack>
 
       {dialog}
+      </Box>
+      <OnThisPage items={tocItems} title="On this page" />
     </Box>
   );
 }

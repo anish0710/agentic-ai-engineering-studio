@@ -20,11 +20,11 @@
     "facts": [
       {
         "label": "This level",
-        "value": "27 of 325 sessions (8%)"
+        "value": "30 of 321 sessions (9%)"
       },
       {
         "label": "Cumulative",
-        "value": "27 of 325 sessions (8%)"
+        "value": "30 of 321 sessions (9%)"
       },
       {
         "label": "Assumes",
@@ -37,56 +37,136 @@
         "idx": "01",
         "id": "M0.1",
         "name": "Python for AI Engineering",
-        "sessions": 4,
+        "sessions": 12,
         "capstone": false,
         "topics": [
           {
-            "title": "Clean, idiomatic Python",
-            "detail": "Write clean, idiomatic Python using functions, classes, modules, comprehensions, exceptions, and common standard-library utilities.",
+            "title": "OOP concepts: inheritance, polymorphism, abstraction & encapsulation",
+            "detail": "Learn how classes model behavior and state. Compare single, multilevel, hierarchical and multiple inheritance; use overriding and duck typing for polymorphism; ABCs for abstraction; and properties/conventions for encapsulation. Prefer composition when inheritance does not describe a true is-a relationship.",
             "group": null
           },
           {
-            "title": "Core data structures",
-            "detail": "Reason confidently about core data structures: lists, tuples, sets, dictionaries, iterators, generators, and when to use each.",
+            "title": "Python data types & type conversion",
+            "detail": "Recognize numeric, boolean, text, binary, sequence, mapping, set and None types; understand mutable versus immutable values; convert and validate input at boundaries. Choose each type based on ordering, uniqueness, lookup, mutability and numeric-work requirements.",
             "group": null
           },
           {
-            "title": "Type hints & typed models",
-            "detail": "Use type hints, dataclass/Pydantic-style models, and static analysis to make interfaces explicit and catch mistakes earlier.",
+            "title": "Comparison operators",
+            "detail": "Use ==, !=, <, <=, > and >= for value comparisons, and/or/not to combine conditions, in for membership and is for identity. Learn chained comparisons and why None should be checked with is None.",
             "group": null
           },
           {
-            "title": "Mutability, scope & failure modes",
-            "detail": "Understand mutability, references, scope, exceptions, context managers, and common Python failure modes.",
+            "title": "Functions, parameters & return values",
+            "detail": "Define reusable functions with positional, keyword, default and keyword-only parameters, return values, docstrings and type hints. Keep one responsibility per function and avoid mutable default arguments.",
             "group": null
           },
           {
-            "title": "Files, paths, env vars & serialization",
-            "detail": "Work with files, paths, environment variables, JSON, CSV, and basic serialization.",
+            "title": "Loops: for, while & nested iteration",
+            "detail": "Iterate over collections and ranges with for, repeat conditionally with while, and use enumerate/zip instead of manual indexes. Add break, continue and loop-else deliberately; avoid accidental infinite loops.",
             "group": null
           },
           {
-            "title": "Sync vs async execution",
-            "detail": "Understand synchronous vs asynchronous execution; use async / await to perform concurrent network/API calls without blocking.",
+            "title": "Conditional and control-flow statements",
+            "detail": "Use if/elif/else to select a path, match for structured cases, and return/raise to exit a function. Understand break, continue and pass, indentation blocks, and how exceptions alter normal control flow.",
             "group": null
           },
           {
-            "title": "Environments & dependencies with uv",
-            "detail": "Manage virtual environments and dependencies with uv; understand pyproject.toml, dependency locking, and reproducible environments.",
+            "title": "Files, dictionaries & filesystem paths",
+            "detail": "Read and write text safely with context managers, use pathlib for portable paths, and use dictionaries for keyed records and fast lookups. Parse JSON/CSV at the boundary, validate values, and stream large files instead of loading everything.",
             "group": null
           },
           {
-            "title": "Modules & packages",
-            "detail": "Structure larger programs into modules and packages instead of writing everything in one script.",
+            "title": "*args and **kwargs",
+            "detail": "Collect extra positional arguments with *args and keyword arguments with **kwargs, then unpack sequences and mappings when calling a function. Use these for forwarding, decorators and flexible APIs while keeping common parameters explicit.",
             "group": null
           },
           {
-            "title": "Unit tests and debugging",
-            "detail": "Write basic unit tests with pytest and learn to debug using stack traces, logs, and breakpoints.",
+            "title": "Lambda functions",
+            "detail": "Write a short anonymous function for a local callback such as a sort key. Use a named def when logic needs multiple steps, documentation, testing or a reusable name.",
+            "group": null
+          },
+          {
+            "title": "map() transformations",
+            "detail": "Use map(function, iterable) to lazily transform each item and map across several iterables when appropriate. Convert to list only when you need materialized values; a comprehension is often clearer for simple transformations.",
+            "group": null
+          },
+          {
+            "title": "filter() predicates",
+            "detail": "Use filter(predicate, iterable) to lazily keep items that pass a condition, or use filter(None, values) to drop falsey values. Prefer a comprehension when it makes the condition easier to read.",
+            "group": null
+          },
+          {
+            "title": "Classes: __init__, self & attributes",
+            "detail": "Create instances with class definitions and initialize them in __init__. self refers to the current object; instance attributes belong to each object, while class attributes are shared. Compare instance, class and static methods, and use dataclasses for plain records.",
+            "group": null
+          },
+          {
+            "title": "Errors, exceptions & custom errors",
+            "detail": "Read tracebacks, catch only errors you can handle, and use try/except/else/finally for precise control. Raise clear domain-specific exceptions and chain the original cause with raise ... from exc.",
+            "group": null
+          },
+          {
+            "title": "Decorators",
+            "detail": "Treat functions as values and wrap a callable to add behavior such as timing, logging, caching or authorization. Preserve metadata with functools.wraps and understand that @decorator is function reassignment at definition time.",
+            "group": null
+          },
+          {
+            "title": "Iterators, generators & yield",
+            "detail": "An iterator produces values one at a time; a generator function uses yield to create one without storing the whole result. Use generators to stream files, records and batches with bounded memory.",
+            "group": null
+          },
+          {
+            "title": "Useful Python built-in functions",
+            "detail": "Practice len, range, enumerate, zip, sorted, sum, min, max, any, all, isinstance, map and filter. Learn each function's input/output shape and choose built-ins that express intent without hiding complexity.",
+            "group": null
+          },
+          {
+            "title": "Advanced string, list, set & dictionary methods",
+            "detail": "Use string strip/split/join/replace, list append/extend/sort, set union/intersection/difference, and dictionary get/setdefault/items/update. Understand which methods mutate and which return a new value; prefer comprehensions for simple pipelines.",
+            "group": null
+          },
+          {
+            "title": "Concurrency vs parallelism",
+            "detail": "Concurrency makes progress on multiple tasks by interleaving them; parallelism executes work simultaneously on multiple cores. Select tools by workload: async or threads for waiting on I/O, processes for CPU-heavy Python work.",
+            "group": null
+          },
+          {
+            "title": "Threading",
+            "detail": "Use threads to overlap blocking I/O or integrate synchronous libraries. Protect shared mutable state with locks, use ThreadPoolExecutor for bounded work, and do not expect CPU-bound Python bytecode to scale across threads on a standard GIL build.",
+            "group": null
+          },
+          {
+            "title": "Multiprocessing",
+            "detail": "Use processes for CPU-bound tasks that can run independently. Pass serializable inputs, guard process startup with __main__, return results through pools/queues, and account for startup, memory and serialization overhead.",
+            "group": null
+          },
+          {
+            "title": "async/await and asyncio",
+            "detail": "Write async def coroutines, await non-blocking operations, and schedule tasks with gather or TaskGroup under a semaphore. Asyncio is cooperative concurrency on an event loop; a blocking call inside a coroutine stalls other tasks.",
+            "group": null
+          },
+          {
+            "title": "Python GIL",
+            "detail": "On standard CPython builds, the Global Interpreter Lock permits one thread at a time to execute Python bytecode, so threads mainly help I/O-bound workloads. Use processes for CPU-bound Python code; optional free-threaded builds change the tradeoffs and require compatible extensions.",
+            "group": null
+          },
+          {
+            "title": "CSV data & pandas",
+            "detail": "Start with csv.DictReader/DictWriter for lightweight row-based files, then use pandas read_csv for DataFrames, filtering, grouping, missing values and joins. Inspect dtypes and missing values, validate columns, and keep large datasets chunked.",
+            "group": null
+          },
+          {
+            "title": "NumPy & pandas for AI data",
+            "detail": "Use NumPy ndarrays for dense numeric tensors, vectorized operations, shapes, dtypes and broadcasting; use pandas for labeled tabular cleaning and joins. Convert clean numeric columns to arrays before feeding ML pipelines.",
+            "group": null
+          },
+          {
+            "title": "PyTorch: tensors & a first training loop",
+            "detail": "Represent batches and model parameters as tensors, define a small nn.Module, compute a loss, backpropagate with autograd and update weights with an optimizer. Track tensor shapes/devices and separate training from evaluation.",
             "group": null
           }
         ],
-        "outcome": "Build a small multi-file Python application that is typed, tested, dependency-managed, and capable of making concurrent external API calls.",
+        "outcome": "Build a tested Python learning project that ingests CSV data, validates it, transforms it with NumPy/pandas, and trains a small PyTorch model; explain the OOP, collection, error-handling and concurrency choices.",
         "notes": []
       },
       {
@@ -539,11 +619,11 @@
     "facts": [
       {
         "label": "This level",
-        "value": "23 of 325 sessions (7%)"
+        "value": "16 of 321 sessions (5%)"
       },
       {
         "label": "Cumulative",
-        "value": "50 of 325 sessions (15%)"
+        "value": "46 of 321 sessions (14%)"
       },
       {
         "label": "Assumes",
@@ -1109,11 +1189,11 @@
     "facts": [
       {
         "label": "This level",
-        "value": "19 of 325 sessions (6%)"
+        "value": "19 of 321 sessions (6%)"
       },
       {
         "label": "Cumulative",
-        "value": "69 of 325 sessions (21%)"
+        "value": "65 of 321 sessions (20%)"
       },
       {
         "label": "Assumes",
@@ -1605,11 +1685,11 @@
     "facts": [
       {
         "label": "This level",
-        "value": "12 of 325 sessions (4%)"
+        "value": "12 of 321 sessions (4%)"
       },
       {
         "label": "Cumulative",
-        "value": "81 of 325 sessions (25%)"
+        "value": "77 of 321 sessions (24%)"
       },
       {
         "label": "Assumes",
@@ -1923,11 +2003,11 @@
     "facts": [
       {
         "label": "This level",
-        "value": "27 of 325 sessions (8%)"
+        "value": "27 of 321 sessions (8%)"
       },
       {
         "label": "Cumulative",
-        "value": "108 of 325 sessions (33%)"
+        "value": "104 of 321 sessions (32%)"
       },
       {
         "label": "Assumes",
@@ -2462,11 +2542,11 @@
     "facts": [
       {
         "label": "This level",
-        "value": "22 of 325 sessions (7%)"
+        "value": "22 of 321 sessions (7%)"
       },
       {
         "label": "Cumulative",
-        "value": "130 of 325 sessions (40%)"
+        "value": "126 of 321 sessions (39%)"
       },
       {
         "label": "Assumes",
@@ -3155,11 +3235,11 @@
     "facts": [
       {
         "label": "This level",
-        "value": "13 of 325 sessions (4%)"
+        "value": "13 of 321 sessions (4%)"
       },
       {
         "label": "Cumulative",
-        "value": "143 of 325 sessions (44%)"
+        "value": "139 of 321 sessions (43%)"
       },
       {
         "label": "Assumes",
@@ -3529,11 +3609,11 @@
     "facts": [
       {
         "label": "This level",
-        "value": "18 of 325 sessions (6%)"
+        "value": "18 of 321 sessions (6%)"
       },
       {
         "label": "Cumulative",
-        "value": "161 of 325 sessions (50%)"
+        "value": "157 of 321 sessions (49%)"
       },
       {
         "label": "Assumes",
@@ -4076,11 +4156,11 @@
     "facts": [
       {
         "label": "This level",
-        "value": "15 of 325 sessions (5%)"
+        "value": "15 of 321 sessions (5%)"
       },
       {
         "label": "Cumulative",
-        "value": "176 of 325 sessions (54%)"
+        "value": "172 of 321 sessions (54%)"
       },
       {
         "label": "Assumes",
@@ -4462,11 +4542,11 @@
     "facts": [
       {
         "label": "This level",
-        "value": "16 of 325 sessions (5%)"
+        "value": "16 of 321 sessions (5%)"
       },
       {
         "label": "Cumulative",
-        "value": "192 of 325 sessions (59%)"
+        "value": "188 of 321 sessions (59%)"
       },
       {
         "label": "Assumes",
@@ -5003,11 +5083,11 @@
     "facts": [
       {
         "label": "This level",
-        "value": "21 of 325 sessions (6%)"
+        "value": "21 of 321 sessions (7%)"
       },
       {
         "label": "Cumulative",
-        "value": "213 of 325 sessions (66%)"
+        "value": "209 of 321 sessions (65%)"
       },
       {
         "label": "Assumes",
@@ -5554,11 +5634,11 @@
     "facts": [
       {
         "label": "This level",
-        "value": "18 of 325 sessions (6%)"
+        "value": "18 of 321 sessions (6%)"
       },
       {
         "label": "Cumulative",
-        "value": "231 of 325 sessions (71%)"
+        "value": "227 of 321 sessions (71%)"
       },
       {
         "label": "Assumes",
@@ -6081,11 +6161,11 @@
     "facts": [
       {
         "label": "This level",
-        "value": "20 of 325 sessions (6%)"
+        "value": "20 of 321 sessions (6%)"
       },
       {
         "label": "Cumulative",
-        "value": "251 of 325 sessions (77%)"
+        "value": "247 of 321 sessions (77%)"
       },
       {
         "label": "Assumes",
@@ -6820,11 +6900,11 @@
     "facts": [
       {
         "label": "This level",
-        "value": "16 of 325 sessions (5%)"
+        "value": "16 of 321 sessions (5%)"
       },
       {
         "label": "Cumulative",
-        "value": "267 of 325 sessions (82%)"
+        "value": "263 of 321 sessions (82%)"
       },
       {
         "label": "Assumes",
@@ -7350,11 +7430,11 @@
     "facts": [
       {
         "label": "This level",
-        "value": "17 of 325 sessions (5%)"
+        "value": "17 of 321 sessions (5%)"
       },
       {
         "label": "Cumulative",
-        "value": "284 of 325 sessions (87%)"
+        "value": "280 of 321 sessions (87%)"
       },
       {
         "label": "Assumes",
@@ -7517,11 +7597,11 @@
     "facts": [
       {
         "label": "This level",
-        "value": "15 of 325 sessions (5%)"
+        "value": "15 of 321 sessions (5%)"
       },
       {
         "label": "Cumulative",
-        "value": "299 of 325 sessions (92%)"
+        "value": "295 of 321 sessions (92%)"
       },
       {
         "label": "Assumes",
@@ -8162,11 +8242,11 @@
     "facts": [
       {
         "label": "This level",
-        "value": "13 of 325 sessions (4%)"
+        "value": "13 of 321 sessions (4%)"
       },
       {
         "label": "Cumulative",
-        "value": "312 of 325 sessions (96%)"
+        "value": "308 of 321 sessions (96%)"
       },
       {
         "label": "Assumes",
@@ -8459,11 +8539,11 @@
     "facts": [
       {
         "label": "This level",
-        "value": "13 of 325 sessions (4%)"
+        "value": "13 of 321 sessions (4%)"
       },
       {
         "label": "Cumulative",
-        "value": "325 of 325 sessions (100%)"
+        "value": "321 of 321 sessions (100%)"
       },
       {
         "label": "Assumes",
