@@ -294,7 +294,7 @@ export default function RevisionPage() {
                 label="Level"
                 value={levelFilter}
                 onChange={(e) => setLevelFilter(e.target.value)}
-                MenuProps={{ PaperProps: { sx: { maxHeight: 'min(60vh, 420px)', overflowY: 'auto' } } }}
+                MenuProps={{ slotProps: { paper: { sx: { maxHeight: 'min(60vh, 420px)', overflowY: 'auto' } } } }}
               >
                 <MenuItem value="all">All levels</MenuItem>
                 {levels.map((l) => (

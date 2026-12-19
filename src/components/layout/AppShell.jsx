@@ -146,7 +146,7 @@ export default function AppShell({ children }) {
         open={!isDesktop && navOpen}
         onClose={() => dispatch(navToggled(false))}
         ModalProps={{ keepMounted: true }}
-        PaperProps={{ sx: { width: SIDEBAR_WIDTH, borderRight: 1, borderColor: 'divider' } }}
+        slotProps={{ paper: { sx: { width: SIDEBAR_WIDTH, borderRight: 1, borderColor: 'divider' } } }}
       >
         <Sidebar onClose={() => dispatch(navToggled(false))} />
       </Drawer>

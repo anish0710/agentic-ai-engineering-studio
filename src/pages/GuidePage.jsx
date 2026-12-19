@@ -489,7 +489,7 @@ export default function GuidePage() {
                   <Checkbox
                     checked={isChecked}
                     onChange={() => dispatch(toggleTopic(key))}
-                    inputProps={{ 'aria-label': `Mark topic ${t.title} as covered` }}
+                    slotProps={{ input: { 'aria-label': `Mark topic ${t.title} as covered` } }}
                     sx={{ p: 0.5, mt: -0.75 }}
                   />
                   <Box sx={{ flex: 1, minWidth: 0 }}>

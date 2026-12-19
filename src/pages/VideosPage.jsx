@@ -81,7 +81,7 @@ export default function VideosPage() {
                 if (v === 'all') setParams({});
                 else setParams({ list: v });
               }}
-              MenuProps={{ PaperProps: { sx: { maxHeight: 380 } } }}
+              MenuProps={{ slotProps: { paper: { sx: { maxHeight: 380 } } } }}
             >
               <MenuItem value="all">All playlists & talks ({totalVideos})</MenuItem>
               {playlists.map((p) => (

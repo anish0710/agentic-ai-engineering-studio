@@ -299,7 +299,7 @@ export default function ProjectPage() {
           </Stack>
           {(project.acceptance || []).map((a, i) => (
             <Box key={a} sx={{ display: 'flex', gap: 1, alignItems: 'flex-start', p: 1, borderRadius: '8px', '&:hover': { bgcolor: 'studio.paper3' } }}>
-              <Checkbox size="small" checked={Boolean(checked[i])} onChange={() => setChecked((c) => ({ ...c, [i]: !c[i] }))} inputProps={{ 'aria-label': a }} sx={{ p: 0.5, mt: -0.5 }} />
+              <Checkbox size="small" checked={Boolean(checked[i])} onChange={() => setChecked((c) => ({ ...c, [i]: !c[i] }))} slotProps={{ input: { 'aria-label': a } }} sx={{ p: 0.5, mt: -0.5 }} />
               <Typography variant="body2" sx={{ fontSize: '0.9rem', textDecoration: checked[i] ? 'line-through' : 'none', color: checked[i] ? 'text.secondary' : 'text.primary' }}>
                 {a}
               </Typography>

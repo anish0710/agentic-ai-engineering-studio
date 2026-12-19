@@ -195,7 +195,7 @@ export default function SearchDialog({ open, onClose }) {
       fullWidth
       maxWidth="md"
       aria-label="Search the studio"
-      PaperProps={{ sx: { borderRadius: '14px', border: 1, borderColor: 'divider', mt: { xs: 1, sm: -10 }, mx: { xs: 1.5, sm: 'auto' }, maxHeight: '82vh' } }}
+      slotProps={{ paper: { sx: { borderRadius: '14px', border: 1, borderColor: 'divider', mt: { xs: 1, sm: -10 }, mx: { xs: 1.5, sm: 'auto' }, maxHeight: '82vh' } } }}
     >
       <DialogContent sx={{ p: 0, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
         <Box sx={{ p: 1.5, borderBottom: 1, borderColor: 'divider' }}>

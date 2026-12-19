@@ -170,7 +170,7 @@ export default function InterviewPage() {
               label="Level"
               value={level}
               onChange={(e) => setLevel(e.target.value)}
-              MenuProps={{ PaperProps: { sx: { maxHeight: 'min(60vh, 420px)', overflowY: 'auto' } } }}
+              MenuProps={{ slotProps: { paper: { sx: { maxHeight: 'min(60vh, 420px)', overflowY: 'auto' } } } }}
             >
               <MenuItem value="all">All levels</MenuItem>
               {LEVELS.map((l) => (
@@ -187,7 +187,7 @@ export default function InterviewPage() {
               label="Module"
               value={moduleId}
               onChange={(e) => setModuleId(e.target.value)}
-              MenuProps={{ PaperProps: { sx: { maxHeight: 360 } } }}
+              MenuProps={{ slotProps: { paper: { sx: { maxHeight: 360 } } } }}
             >
               <MenuItem value="all">All modules</MenuItem>
               {modules

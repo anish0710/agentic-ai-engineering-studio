@@ -110,7 +110,7 @@ export default function ExamplesPage() {
               label="Level"
               value={level}
               onChange={(e) => { setLevel(e.target.value); setModuleFilter('all'); setParams({}); }}
-              MenuProps={{ PaperProps: { sx: { maxHeight: 'min(60vh, 420px)', overflowY: 'auto' } } }}
+              MenuProps={{ slotProps: { paper: { sx: { maxHeight: 'min(60vh, 420px)', overflowY: 'auto' } } } }}
             >
               <MenuItem value="all">All levels</MenuItem>
               {levels.map((l) => (
